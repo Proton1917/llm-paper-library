@@ -117,6 +117,9 @@ const libraryCatalog = {
           "label": "官方公开版",
           "href": "论文/AI 安全/Anthropic Risk Report August 2026/Anthropic Risk Report August 2026.pdf"
         }
+      ],
+      "webCategories": [
+        "Anthropic的文章"
       ]
     }
   ],

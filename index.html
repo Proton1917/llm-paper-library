@@ -329,7 +329,7 @@
       </div>
       <dl class="collection-stats" aria-label="馆藏统计" hidden>
         <div><dt>篇论文</dt><dd id="paper-total"></dd></div>
-        <div><dt>个研究方向</dt><dd id="topic-total"></dd></div>
+        <div><dt>个分类</dt><dd id="topic-total"></dd></div>
         <div><dt>份 PDF</dt><dd id="pdf-total"></dd></div>
       </dl>
     </div>
@@ -343,10 +343,10 @@
           <input id="paper-search" type="search" placeholder="搜索论文标题或编号" aria-label="搜索论文标题或编号">
         </div>
       </div>
-      <div class="filters" role="group" aria-label="按研究方向筛选"></div>
+      <div class="filters" role="group" aria-label="按分类筛选"></div>
       <p class="result-status" role="status" hidden></p>
       <div class="papers"></div>
-      <p class="empty" hidden>换一个标题、编号或研究方向再搜索。</p>
+      <p class="empty" hidden>换一个标题、编号或分类再搜索。</p>
       <noscript><p>启用 JavaScript 以使用网页阅读器，或打开 <a href="./README.md">论文文件索引</a>。</p></noscript>
     </section>
 
@@ -373,7 +373,6 @@
   <script src="./catalog.js"></script>
   <script>
     const { papers, seminars } = libraryCatalog;
-    const topics = [...new Set(papers.map(paper => paper.topic))];
     const filters = document.querySelector('.filters');
     const search = document.querySelector('#paper-search');
     const resultStatus = document.querySelector('.result-status');
@@ -443,9 +442,11 @@
 
     const cards = papers.map(paper => {
       const node = paperCard(paper);
-      const terms = [paper.title, paper.topic, ...paper.versions.flatMap(version => [version.label, decodeURIComponent(version.href)])];
-      return { topic: paper.topic, node, terms: terms.join(' ').toLowerCase() };
+      const topics = [paper.topic, ...(paper.webCategories ?? [])];
+      const terms = [paper.title, ...topics, ...paper.versions.flatMap(version => [version.label, decodeURIComponent(version.href)])];
+      return { topics, node, terms: terms.join(' ').toLowerCase() };
     });
+    const topics = [...new Set(cards.flatMap(card => card.topics))];
     container.append(...cards.map(card => card.node));
 
     function filterPapers() {
@@ -453,7 +454,7 @@
       const words = query ? query.split(/\s+/) : [];
       let matches = 0;
       for (const card of cards) {
-        const visible = (!selectedTopic || card.topic === selectedTopic) && words.every(word => card.terms.includes(word));
+        const visible = (!selectedTopic || card.topics.includes(selectedTopic)) && words.every(word => card.terms.includes(word));
         card.node.hidden = !visible;
         if (visible) matches += 1;
       }

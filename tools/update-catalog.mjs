@@ -21,6 +21,8 @@ function paragraphText(inlines) {
         return inline.c[1];
       case "Link":
         return paragraphText(inline.c[1]);
+      case "RawInline":
+        return "";
       default:
         return Array.isArray(inline.c) ? paragraphText(inline.c) : "";
     }
@@ -61,7 +63,14 @@ const papers = table.c[4].flatMap(([, , , rows]) => rows.map(([, cells]) => {
   if (!versions.length) {
     throw new Error(`请为「${paragraphText(title)}」添加 PDF 链接。`);
   }
-  return { topic: paragraphText(topic), title: paragraphText(title), versions };
+  const paper = { topic: paragraphText(topic).trim(), title: paragraphText(title), versions };
+  const webCategories = topic.flatMap(inline => {
+    if (inline.t !== "RawInline" || inline.c[0] !== "html") return [];
+    const category = inline.c[1].match(/^<!-- 网页分类：(.+?) -->$/);
+    return category ? [category[1]] : [];
+  });
+  if (webCategories.length) paper.webCategories = webCategories;
+  return paper;
 }));
 
 const seminars = section("组会资料").filter(block => block.t === "BulletList")
