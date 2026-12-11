@@ -1,4 +1,4 @@
-// 资料和组会条目来自 README.md，由 tools/update-catalog.mjs 生成。
+// 资料条目来自 README.md，由 tools/update-catalog.mjs 生成。
 const libraryCatalog = {
   "items": [
     {
@@ -34,6 +34,19 @@ const libraryCatalog = {
       ],
       "source": "DeepSeek",
       "date": "2025-12"
+    },
+    {
+      "topic": "模型架构",
+      "type": "讲义",
+      "title": "Inkling 2 Mini 的循环架构",
+      "versions": [
+        {
+          "label": "中文讲义",
+          "href": "资料/模型架构/Inkling 2 Mini 循环架构/Inkling-2-Mini-loop.html"
+        }
+      ],
+      "source": "组会",
+      "date": "2026-11"
     },
     {
       "topic": "推理与优化",
@@ -134,6 +147,25 @@ const libraryCatalog = {
       "date": "2026-08"
     },
     {
+      "topic": "软件测试",
+      "type": "网页",
+      "title": "Migrating our Messages API to Rust",
+      "versions": [
+        {
+          "label": "网页存档",
+          "href": "资料/软件测试/Migrating Messages API to Rust/migrating-api-to-rust.html"
+        }
+      ],
+      "source": "Anthropic",
+      "date": "2026-11",
+      "links": [
+        {
+          "label": "原网页",
+          "href": "https://www.anthropic.com/research/migrating-api-to-rust"
+        }
+      ]
+    },
+    {
       "topic": "AI 安全",
       "type": "报告",
       "title": "Risk Report: August 2026",
@@ -145,13 +177,44 @@ const libraryCatalog = {
       ],
       "source": "Anthropic",
       "date": "2026-08"
-    }
-  ],
-  "seminars": [
+    },
     {
-      "label": "Inkling 2 Mini 的循环架构",
-      "href": "组会资料/Inkling-2-Mini-loop.html",
-      "description": "介绍共享循环、块注意力残差、消息门和计算代价。"
+      "topic": "AI 安全",
+      "type": "网页",
+      "title": "Measuring and mitigating agent sandbox escape with Siren",
+      "versions": [
+        {
+          "label": "网页存档",
+          "href": "资料/AI 安全/Siren Sandbox Escape/siren.html"
+        }
+      ],
+      "source": "Anthropic",
+      "date": "2026-11",
+      "links": [
+        {
+          "label": "原网页",
+          "href": "https://safeguards.anthropic.com/2026/siren/"
+        }
+      ]
+    },
+    {
+      "topic": "AI 安全",
+      "type": "网页",
+      "title": "Measuring model capabilities for pacing the frontier",
+      "versions": [
+        {
+          "label": "网页存档",
+          "href": "资料/AI 安全/Measuring Capabilities for Pacing the Frontier/measuring-capabilities-pacing-frontier.html"
+        }
+      ],
+      "source": "Anthropic",
+      "date": "2026-12",
+      "links": [
+        {
+          "label": "原网页",
+          "href": "https://www.anthropic.com/research/measuring-capabilities-pacing-frontier"
+        }
+      ]
     }
   ]
 };

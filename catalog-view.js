@@ -1,4 +1,4 @@
-const { items, seminars } = libraryCatalog;
+const { items } = libraryCatalog;
 const isEnglish = document.documentElement.lang === 'en';
 const englishLabels = new Map([
   ['模型架构', 'Model Architecture'],
@@ -9,6 +9,7 @@ const englishLabels = new Map([
   ['论文', 'Paper'],
   ['报告', 'Report'],
   ['网页', 'Web page'],
+  ['讲义', 'Lecture notes'],
   ['原文', 'Original'],
   ['会议原文', 'Conference paper'],
   ['中文译本', 'Chinese translation'],
@@ -16,9 +17,15 @@ const englishLabels = new Map([
   ['官方公开版', 'Official public version'],
   ['网页存档', 'Saved page'],
   ['原网页', 'Original page'],
-  ['Inkling 2 Mini 的循环架构', 'Inkling 2 Mini’s Recurrent Architecture (in Chinese)'],
-  ['介绍共享循环、块注意力残差、消息门和计算代价。',
-    'An introduction to shared recurrence, block attention residuals, message gates, and computational cost.'],
+  ['中文讲义', 'Lecture notes (Chinese)'],
+  ['组会', 'Group seminar'],
+  ['Inkling 2 Mini 的循环架构', 'Inkling 2 Mini’s Recurrent Architecture'],
+]);
+const englishPlurals = new Map([
+  ['论文', 'papers'],
+  ['报告', 'reports'],
+  ['网页', 'web pages'],
+  ['讲义', 'lecture notes'],
 ]);
 const label = text => isEnglish ? (englishLabels.get(text) ?? text) : text;
 const months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
@@ -31,7 +38,7 @@ const copy = isEnglish ? {
   topicGroup: 'Topic',
   date: date => date.length === 7 ? `${months[Number(date.slice(5)) - 1]} ${date.slice(0, 4)}` : date,
   summary: (total, parts, chinese) => `${total} ${total === 1 ? 'item' : 'items'} (${parts}), ${chinese} with a Chinese edition. Select a title or an edition to read it.`,
-  part: (type, count) => `${count} ${label(type).toLowerCase()}${count === 1 ? '' : 's'}`,
+  part: (type, count) => count === 1 ? `1 ${label(type).toLowerCase()}` : `${count} ${englishPlurals.get(type) ?? label(type).toLowerCase()}`,
   status: (shown, total) => `Showing ${shown} of ${total}`,
   missing: slot => ({ chinese: 'No Chinese translation', bilingual: 'No English–Chinese edition', original: 'No original' })[slot],
 } : {
@@ -97,7 +104,7 @@ function chooseEdition(item, index) {
   const version = item.versions[index];
   const url = new URL(version.href, document.baseURI);
   readerExternal.href = url.href;
-  readerFrame.title = `${item.title}${copy.separator}${label(version.label)}`;
+  readerFrame.title = `${label(item.title)}${copy.separator}${label(version.label)}`;
   readerFrame.src = url.href;
   Array.from(readerEditions.children).forEach((button, position) => {
     button.setAttribute('aria-pressed', String(position === index));
@@ -105,7 +112,7 @@ function chooseEdition(item, index) {
 }
 
 function openReader(item, index) {
-  readerTitle.textContent = item.title;
+  readerTitle.textContent = label(item.title);
   readerEditions.replaceChildren(...item.versions.map((version, position) => {
     const button = element('button', 'reader-version');
     button.type = 'button';
@@ -138,13 +145,14 @@ function externalLink(text, href) {
 function entryRow(item) {
   const row = element('li', 'entry');
   const text = element('div', 'entry-text');
-  text.append(readerLink(element('a', 'entry-title', item.title), item, 0));
+  text.append(readerLink(element('a', 'entry-title', label(item.title)), item, 0));
 
   // 资料类型、来源和日期，加上 arXiv 摘要页或原网页等外部出处。
   const meta = element('p', 'entry-source');
-  const parts = [label(item.type), item.source, item.date && copy.date(item.date)].filter(Boolean);
+  const parts = [label(item.type), item.source && label(item.source), item.date && copy.date(item.date)].filter(Boolean);
+  // 首个版本是会议版、官方公开版等特殊原文时加以注明。
   const firstLabel = item.versions[0].label;
-  if (!['原文', '网页存档'].includes(firstLabel)) parts.push(label(firstLabel));
+  if (slotOf(firstLabel) === 'original' && !['原文', '网页存档'].includes(firstLabel)) parts.push(label(firstLabel));
   meta.append(parts.join(copy.listSeparator));
   const arxivId = arxivIdOf(item);
   const sources = [
@@ -163,7 +171,7 @@ function entryRow(item) {
       const versionLabel = label(version.label);
       const link = readerLink(element('a', 'sheet'), item, index);
       link.title = versionLabel;
-      link.setAttribute('aria-label', `${versionLabel}${copy.separator}${item.title}`);
+      link.setAttribute('aria-label', `${versionLabel}${copy.separator}${label(item.title)}`);
       link.append(sheet(slot, formatOf(version.href)));
       cell.append(link);
     }
@@ -181,7 +189,7 @@ function entryRow(item) {
 const entries = items.map(item => {
   const labels = [item.topic, item.type, item.source ?? '', ...item.versions.map(version => version.label)];
   const paths = item.versions.map(version => decodeURIComponent(version.href));
-  const terms = [item.title, item.date ?? '', arxivIdOf(item), ...labels, ...labels.map(label), ...paths]
+  const terms = [item.title, label(item.title), item.date ?? '', arxivIdOf(item), ...labels, ...labels.map(label), ...paths]
     .join(' ').toLowerCase();
   const hasChinese = item.versions.some(version => slotOf(version.label) !== 'original');
   return { item, terms, hasChinese, node: entryRow(item) };
@@ -189,7 +197,9 @@ const entries = items.map(item => {
 
 const unique = values => [...new Set(values)];
 const topics = unique(items.map(item => item.topic));
-const types = unique(items.map(item => item.type));
+const typeOrder = ['论文', '报告', '网页', '讲义'];
+const typeRank = type => typeOrder.includes(type) ? typeOrder.indexOf(type) : typeOrder.length;
+const types = unique(items.map(item => item.type)).sort((a, b) => typeRank(a) - typeRank(b));
 const groups = topics.map(topic => {
   const section = element('section', 'group');
   const heading = element('h3', 'group-title', label(topic));
@@ -256,15 +266,4 @@ const typeParts = types.map(type => copy.part(type, items.filter(item => item.ty
 document.querySelector('#collection-summary').textContent =
   copy.summary(entries.length, typeParts.join(copy.partSeparator), entries.filter(entry => entry.hasChinese).length);
 applyFilters();
-
-const seminarList = document.querySelector('.seminar-list');
-for (const seminar of seminars) {
-  const item = document.createElement('li');
-  const link = element('a', 'seminar-link');
-  link.href = seminar.href;
-  link.append(element('span', 'seminar-title', label(seminar.label)));
-  if (seminar.description) link.append(element('span', 'seminar-description', label(seminar.description)));
-  item.append(link);
-  seminarList.append(item);
-}
 reader.addEventListener('close', () => readerFrame.removeAttribute('src'));

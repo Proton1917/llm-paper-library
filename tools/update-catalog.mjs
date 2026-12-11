@@ -91,13 +91,6 @@ const items = table.c[4].flatMap(([, , , rows]) => rows.map(([, cells]) => {
   return item;
 }));
 
-const seminars = section("组会资料").filter(block => block.t === "BulletList")
-  .flatMap(list => list.c.flatMap(item => {
-    const inlines = item.flatMap(block => block.c);
-    const description = paragraphText(inlines.filter(inline => inline.t !== "Link")).trim();
-    return links(inlines, "组会资料", [".html"]).local.map(link => ({ ...link, description }));
-  }));
-
 writeFileSync(new URL("../catalog.js", import.meta.url),
-  `// 资料和组会条目来自 README.md，由 tools/update-catalog.mjs 生成。\n` +
-  `const libraryCatalog = ${JSON.stringify({ items, seminars }, null, 2)};\n`);
+  `// 资料条目来自 README.md，由 tools/update-catalog.mjs 生成。\n` +
+  `const libraryCatalog = ${JSON.stringify({ items }, null, 2)};\n`);
