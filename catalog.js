@@ -245,6 +245,23 @@ const libraryCatalog = {
     },
     {
       "topic": "AI 安全",
+      "type": "论文",
+      "title": "Recursive Self-Improvement and the Pace of AI Progress",
+      "versions": [
+        {
+          "label": "原文",
+          "href": "资料/AI 安全/Anthropic Working Paper 2026-04 Recursive Self-Improvement/recursive-self-improvement-and-the-pace-of-ai-progress.pdf"
+        },
+        {
+          "label": "中文译本",
+          "href": "资料/AI 安全/Anthropic Working Paper 2026-04 Recursive Self-Improvement/recursive-self-improvement-and-the-pace-of-ai-progress.zh-CN.mono.pdf"
+        }
+      ],
+      "source": "Anthropic",
+      "date": "2026-12"
+    },
+    {
+      "topic": "AI 安全",
       "type": "网页",
       "title": "Measuring and mitigating agent sandbox escape with Siren",
       "versions": [
