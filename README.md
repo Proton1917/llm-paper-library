@@ -12,7 +12,7 @@
 | 智能体系统 | Latent Collaboration in Multi-Agent Systems | [原文](<论文/智能体系统/2511.20639 Latent Collaboration/2511.20639.pdf>) |
 | 智能体系统 | DeepSeek Elastic Compute (DSec): A Sandbox Infrastructure for Effective Agentic Training at Scale | [原文](<论文/智能体系统/2609.22978 DeepSeek Elastic Compute/2609.22978v1.pdf>) · [中英对照](<论文/智能体系统/2609.22978 DeepSeek Elastic Compute/2609.22978v1.zh-CN.dual.pdf>) · [中文译本](<论文/智能体系统/2609.22978 DeepSeek Elastic Compute/2609.22978v1.zh-CN.mono.pdf>) |
 | 软件测试 | Can LLMs Test Terminal User Interfaces? | [原文](<论文/软件测试/2608.03743 Terminal User Interface Testing/2608.03743v1.pdf>) · [中英对照](<论文/软件测试/2608.03743 Terminal User Interface Testing/2608.03743v1.zh-CN.dual.pdf>) |
-| AI 安全 <!-- 网页分类：Anthropic的文章 --> | Risk Report: August 2026 | [官方公开版](<论文/AI 安全/Anthropic Risk Report August 2026/Anthropic Risk Report August 2026.pdf>) |
+| AI 安全 <!-- 网页分类：Anthropic 的文章 --> | Risk Report: August 2026 | [官方公开版](<论文/AI 安全/Anthropic Risk Report August 2026/Anthropic Risk Report August 2026.pdf>) |
 
 ## 组会资料
 

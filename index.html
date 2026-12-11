@@ -4,11 +4,11 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="description" content="按研究方向整理的大语言模型论文库，收录论文原文、中文译本、中英对照版和组会资料。">
+  <title>大语言模型论文库</title>
   <link rel="icon" href="data:,">
   <link rel="alternate" hreflang="zh-CN" href="./index.html">
   <link rel="alternate" hreflang="en" href="./en.html">
   <link rel="stylesheet" href="./library.css">
-  <title>大语言模型论文库</title>
   <link rel="stylesheet" href="./catalog.css">
 </head>
 <body>
@@ -18,39 +18,36 @@
       <nav class="site-nav" aria-label="站点导航">
         <a href="#catalog">论文目录</a>
         <a href="#seminars">组会资料</a>
-        <a href="https://github.com/Proton1917/llm-paper-library">GitHub <span aria-hidden="true">↗</span></a>
+        <a href="https://github.com/Proton1917/llm-paper-library">GitHub</a>
         <a class="language-link" href="./en.html" lang="en" hreflang="en">English</a>
       </nav>
     </div>
   </header>
 
-  <section class="intro" aria-labelledby="site-title">
-    <div class="wrap intro-inner">
-      <div>
-        <h1 id="site-title">大语言模型论文库</h1>
-        <p>按研究方向浏览论文原文、中文译本和中英对照版。</p>
-      </div>
-      <dl class="collection-stats" aria-label="馆藏统计" hidden>
-        <div><dt>篇论文</dt><dd id="paper-total"></dd></div>
-        <div><dt>个分类</dt><dd id="topic-total"></dd></div>
-        <div><dt>份 PDF</dt><dd id="pdf-total"></dd></div>
-      </dl>
-    </div>
-  </section>
-
   <main class="wrap">
+    <section class="intro" aria-labelledby="site-title">
+      <h1 id="site-title">大语言模型论文库</h1>
+      <p id="collection-summary">按研究方向浏览论文原文、中文译本和中英对照版。</p>
+    </section>
+
     <section class="catalog" id="catalog" aria-labelledby="catalog-title">
-      <div class="catalog-heading">
-        <h2 id="catalog-title">论文目录</h2>
-        <div class="search" role="search" hidden>
-          <input id="paper-search" type="search" placeholder="搜索论文标题或编号" aria-label="搜索论文标题或编号">
+      <h2 id="catalog-title" class="visually-hidden">论文目录</h2>
+      <div class="toolbar" hidden>
+        <div class="toolbar-row">
+          <input id="paper-search" class="search" type="search" placeholder="搜索标题或 arXiv 编号" aria-label="搜索标题或 arXiv 编号">
+          <label class="toggle"><input id="chinese-only" type="checkbox">只看有中文版的</label>
         </div>
+        <div class="filters" role="group" aria-label="按分类筛选"></div>
       </div>
-      <div class="filters" role="group" aria-label="按分类筛选"></div>
-      <p class="result-status" role="status" hidden></p>
-      <div class="papers"></div>
-      <p class="empty" hidden>换一个标题、编号或分类再搜索。</p>
-      <noscript><p>启用 JavaScript 以使用网页阅读器，或打开 <a href="./README.md">论文文件索引</a>。</p></noscript>
+      <div class="matrix-head" hidden>
+        <p class="result-status" role="status"></p>
+        <span class="matrix-legend" aria-hidden="true" data-slot="original"><span class="sheet-page" data-slot="original"></span>原文</span>
+        <span class="matrix-legend" aria-hidden="true" data-slot="chinese"><span class="sheet-page" data-slot="chinese"></span>中文</span>
+        <span class="matrix-legend" aria-hidden="true" data-slot="bilingual"><span class="sheet-page" data-slot="bilingual"></span>对照</span>
+      </div>
+      <div class="groups"></div>
+      <p class="empty" hidden>没有符合条件的论文。换个关键词，或者点“全部”。</p>
+      <noscript><p>启用 JavaScript 后可在本页阅读，也可以打开 <a href="./README.md">论文文件索引</a>。</p></noscript>
     </section>
 
     <section class="seminars" id="seminars" aria-labelledby="seminars-title">
@@ -66,7 +63,7 @@
         <div class="reader-editions" role="group" aria-label="选择阅读版本"></div>
       </div>
       <div class="reader-actions">
-        <a class="reader-external" target="_blank" rel="noopener">在新标签页打开 <span aria-hidden="true">↗</span></a>
+        <a class="reader-external" target="_blank" rel="noopener">在新标签页打开</a>
         <form method="dialog"><button class="reader-close">关闭</button></form>
       </div>
     </div>

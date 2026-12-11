@@ -119,7 +119,7 @@ const libraryCatalog = {
         }
       ],
       "webCategories": [
-        "Anthropic的文章"
+        "Anthropic 的文章"
       ]
     }
   ],

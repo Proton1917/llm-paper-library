@@ -4,12 +4,12 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="description" content="Browse large language model papers, Chinese translations, bilingual editions, and seminar materials.">
+  <title>LLM Paper Library</title>
   <link rel="icon" href="data:,">
   <link rel="alternate" hreflang="zh-CN" href="./index.html">
   <link rel="alternate" hreflang="en" href="./en.html">
   <link rel="stylesheet" href="./library.css">
   <link rel="stylesheet" href="./catalog.css">
-  <title>LLM Paper Library</title>
 </head>
 <body>
   <header class="site-header">
@@ -18,43 +18,40 @@
       <nav class="site-nav" aria-label="Site navigation">
         <a href="#catalog">Papers</a>
         <a href="#seminars">Seminars</a>
-        <a href="https://github.com/Proton1917/llm-paper-library">GitHub <span aria-hidden="true">↗</span></a>
+        <a href="https://github.com/Proton1917/llm-paper-library">GitHub</a>
         <a class="language-link" href="./index.html" lang="zh-CN" hreflang="zh-CN">简体中文</a>
       </nav>
     </div>
   </header>
 
-  <section class="intro" aria-labelledby="site-title">
-    <div class="wrap intro-inner">
-      <div>
-        <h1 id="site-title">LLM Paper Library</h1>
-        <p>Browse original papers, Chinese translations, and bilingual editions by topic.</p>
-      </div>
-      <dl class="collection-stats" aria-label="Collection statistics" hidden>
-        <div><dt>Papers</dt><dd id="paper-total"></dd></div>
-        <div><dt>Categories</dt><dd id="topic-total"></dd></div>
-        <div><dt>PDFs</dt><dd id="pdf-total"></dd></div>
-      </dl>
-    </div>
-  </section>
-
   <main class="wrap">
+    <section class="intro" aria-labelledby="site-title">
+      <h1 id="site-title">LLM Paper Library</h1>
+      <p id="collection-summary">Browse original papers, Chinese translations, and bilingual editions by topic.</p>
+    </section>
+
     <section class="catalog" id="catalog" aria-labelledby="catalog-title">
-      <div class="catalog-heading">
-        <h2 id="catalog-title">Paper Catalog</h2>
-        <div class="search" role="search" hidden>
-          <input id="paper-search" type="search" placeholder="Search by title or paper ID" aria-label="Search by title or paper ID">
+      <h2 id="catalog-title" class="visually-hidden">Paper catalog</h2>
+      <div class="toolbar" hidden>
+        <div class="toolbar-row">
+          <input id="paper-search" class="search" type="search" placeholder="Search by title or arXiv ID" aria-label="Search by title or arXiv ID">
+          <label class="toggle"><input id="chinese-only" type="checkbox">Only papers with a Chinese edition</label>
         </div>
+        <div class="filters" role="group" aria-label="Filter by category"></div>
       </div>
-      <div class="filters" role="group" aria-label="Filter by category"></div>
-      <p class="result-status" role="status" hidden></p>
-      <div class="papers"></div>
-      <p class="empty" hidden>Try another title, paper ID, or category.</p>
-      <noscript><p>Enable JavaScript to use the reader, or open the <a href="./README.md">file index</a>.</p></noscript>
+      <div class="matrix-head" hidden>
+        <p class="result-status" role="status"></p>
+        <span class="matrix-legend" aria-hidden="true" data-slot="original"><span class="sheet-page" data-slot="original"></span>Original</span>
+        <span class="matrix-legend" aria-hidden="true" data-slot="chinese"><span class="sheet-page" data-slot="chinese"></span>Chinese</span>
+        <span class="matrix-legend" aria-hidden="true" data-slot="bilingual"><span class="sheet-page" data-slot="bilingual"></span>Bilingual</span>
+      </div>
+      <div class="groups"></div>
+      <p class="empty" hidden>No papers match. Try another keyword, or choose “All”.</p>
+      <noscript><p>Enable JavaScript to read papers on this page, or open the <a href="./README.md">file index</a>.</p></noscript>
     </section>
 
     <section class="seminars" id="seminars" aria-labelledby="seminars-title">
-      <h2 id="seminars-title">Seminar Materials</h2>
+      <h2 id="seminars-title">Seminar materials</h2>
       <ul class="seminar-list"></ul>
     </section>
   </main>
@@ -66,7 +63,7 @@
         <div class="reader-editions" role="group" aria-label="Choose an edition"></div>
       </div>
       <div class="reader-actions">
-        <a class="reader-external" target="_blank" rel="noopener">Open in a new tab <span aria-hidden="true">↗</span></a>
+        <a class="reader-external" target="_blank" rel="noopener">Open in a new tab</a>
         <form method="dialog"><button class="reader-close">Close</button></form>
       </div>
     </div>
