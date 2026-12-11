@@ -36,6 +36,7 @@ const copy = isEnglish ? {
   partSeparator: ', ',
   typeGroup: 'Type',
   topicGroup: 'Topic',
+  sourceGroup: 'Source',
   date: date => date.length === 7 ? `${months[Number(date.slice(5)) - 1]} ${date.slice(0, 4)}` : date,
   summary: (total, parts, chinese) => `${total} ${total === 1 ? 'item' : 'items'} (${parts}), ${chinese} with a Chinese edition. Select a title or an edition to read it.`,
   part: (type, count) => count === 1 ? `1 ${label(type).toLowerCase()}` : `${count} ${englishPlurals.get(type) ?? label(type).toLowerCase()}`,
@@ -48,6 +49,7 @@ const copy = isEnglish ? {
   partSeparator: '、',
   typeGroup: '类型',
   topicGroup: '主题',
+  sourceGroup: '来源',
   date: date => date.length === 7 ? `${date.slice(0, 4)} 年 ${Number(date.slice(5))} 月` : `${date} 年`,
   summary: (total, parts, chinese) => `收录 ${total} 份资料（${parts}），其中 ${chinese} 份有中文版。点标题或右侧的版本即可阅读。`,
   part: (type, count) => `${type} ${count}`,
@@ -83,7 +85,7 @@ const readerExternal = document.querySelector('.reader-external');
 const readerFrame = document.querySelector('.reader-frame');
 // 窄屏和触屏浏览器对内嵌 PDF 支持不稳定，直接打开文件。
 const inlineReader = window.matchMedia('(min-width: 641px) and (hover: hover)');
-const selected = { type: '', topic: '' };
+const selected = { type: '', topic: '', source: '' };
 
 function element(tag, className, text) {
   const node = document.createElement(tag);
@@ -200,6 +202,10 @@ const topics = unique(items.map(item => item.topic));
 const typeOrder = ['论文', '报告', '网页', '讲义'];
 const typeRank = type => typeOrder.includes(type) ? typeOrder.indexOf(type) : typeOrder.length;
 const types = unique(items.map(item => item.type)).sort((a, b) => typeRank(a) - typeRank(b));
+// 来源按资料数量从多到少排列，数量相同时按名称排序。
+const sourceCount = source => items.filter(item => item.source === source).length;
+const sources = unique(items.map(item => item.source).filter(Boolean))
+  .sort((a, b) => sourceCount(b) - sourceCount(a) || a.localeCompare(b, 'en'));
 const groups = topics.map(topic => {
   const section = element('section', 'group');
   const heading = element('h3', 'group-title', label(topic));
@@ -237,6 +243,7 @@ function filterGroup(field, name, values) {
 // 只有一种类型时不显示类型筛选。
 if (types.length > 1) filters.append(filterGroup('type', copy.typeGroup, types));
 filters.append(filterGroup('topic', copy.topicGroup, topics));
+if (sources.length > 1) filters.append(filterGroup('source', copy.sourceGroup, sources));
 
 function applyFilters() {
   const words = search.value.toLowerCase().trim().split(/\s+/).filter(Boolean);
@@ -244,6 +251,7 @@ function applyFilters() {
   for (const entry of entries) {
     const visible = (!selected.type || entry.item.type === selected.type) &&
       (!selected.topic || entry.item.topic === selected.topic) &&
+      (!selected.source || entry.item.source === selected.source) &&
       (!chineseOnly.checked || entry.hasChinese) &&
       words.every(word => entry.terms.includes(word));
     entry.node.hidden = !visible;
