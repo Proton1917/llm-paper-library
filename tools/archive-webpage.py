@@ -167,6 +167,27 @@ def extract_distill(soup: BeautifulSoup) -> dict:
     }
 
 
+def extract_x_article(soup: BeautifulSoup, url: str) -> dict:
+    title = soup.select_one('article h1[data-article-part="title"]')
+    article = title.find_parent("article") if title else None
+    body = article.select_one('[data-article-part="body"] .x-article-body') if article else None
+    if body is None:
+        sys.exit("请保存含完整正文的 X 长文快照后再归档。")
+    cover = article.select_one('[data-article-part="cover"] img')
+    profile = meta_content(soup, "article:author")
+    author = next((link for link in article.find_all("a", href=True)
+                   if urljoin(url, link["href"]) == profile and text_of(link)), None)
+    published = meta_content(soup, "article:published_time")
+    return {
+        "title": text_of(title),
+        "site": "X",
+        "date": dt.datetime.fromisoformat(published).date().isoformat() if published else "",
+        "authors": text_of(author),
+        "blocks": ([cover] if cover else []) + body.find_all(recursive=False),
+        "appendix": [],
+    }
+
+
 def extract_generic(soup: BeautifulSoup) -> dict:
     root = largest(soup.find_all("article")) or largest(soup.find_all("main")) or soup.body
     title = text_of(root.find("h1")) or meta_content(soup, "og:title") or text_of(soup.title)
@@ -184,6 +205,8 @@ def extract_generic(soup: BeautifulSoup) -> dict:
 
 def extract(soup: BeautifulSoup, url: str) -> dict:
     host = urlparse(url).hostname or ""
+    if host in {"x.com", "www.x.com"}:
+        return extract_x_article(soup, url)
     if soup.find("d-article"):
         return extract_distill(soup)
     if host.endswith("anthropic.com") and soup.find("article") and soup.find("article").find("header"):
@@ -322,6 +345,7 @@ def main() -> None:
     parser.add_argument("url", help="原网址")
     parser.add_argument("output", type=Path, help="输出路径，如 资料/<主题>/<资料目录>/<简短英文名>.html")
     parser.add_argument("--snapshot", type=Path, help="已有的 SingleFile 快照，给出时跳过下载")
+    parser.add_argument("--lang", help="文章正文的语言标签，例如 en")
     args = parser.parse_args()
 
     snapshot = args.snapshot or ROOT / ".artifacts" / "snapshots" / args.output.name
@@ -329,8 +353,10 @@ def main() -> None:
         run_singlefile(args.url, snapshot)
     soup = BeautifulSoup(inline_svg_styles(snapshot), "lxml")
     description = meta_content(soup, "og:description", "description")
-    lang = (soup.html.get("lang") if soup.html else "") or "en"
+    lang = args.lang or ((soup.html.get("lang") if soup.html else "") or "en").split("-")[0]
     info = extract(soup, args.url)
+    if description == info["title"]:
+        description = ""
     if not info["title"] or not info["blocks"]:
         sys.exit("没有找到标题或正文，请检查快照或为该网站补充提取规则。")
     for block in info["blocks"] + info["appendix"]:
@@ -340,7 +366,7 @@ def main() -> None:
     info["appendix"] = [block for block in info["appendix"] if has_content(block)]
     output = args.output if args.output.is_absolute() else ROOT / args.output
     output.parent.mkdir(parents=True, exist_ok=True)
-    output.write_text(render(info, args.url, lang.split("-")[0], description), encoding="utf-8")
+    output.write_text(render(info, args.url, html.escape(lang), description), encoding="utf-8")
     leftovers = BeautifulSoup(output.read_text(encoding="utf-8"), "lxml")
     print(f"已生成 {output.relative_to(ROOT)}：{len(output.read_bytes()) // 1024} KB，"
           f"图片 {len(leftovers.find_all('img'))}，SVG {len(leftovers.find_all('svg'))}，"

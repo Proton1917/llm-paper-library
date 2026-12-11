@@ -293,6 +293,25 @@ const libraryCatalog = {
       ],
       "source": "Anthropic",
       "date": "2026-11"
+    },
+    {
+      "topic": "AI 辅助写作",
+      "type": "网页",
+      "title": "Good writing, with or without an agent",
+      "versions": [
+        {
+          "label": "网页存档",
+          "href": "资料/AI 辅助写作/Good Writing with or without an Agent/good-writing-with-or-without-an-agent.html"
+        }
+      ],
+      "source": "Addy Osmani",
+      "date": "2026-12",
+      "links": [
+        {
+          "label": "原网页",
+          "href": "https://x.com/addyosmani/status/2130198795678015606"
+        }
+      ]
     }
   ]
 };
