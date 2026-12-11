@@ -108,6 +108,16 @@ const libraryCatalog = {
           "href": "论文/软件测试/2608.03743 Terminal User Interface Testing/2608.03743v1.zh-CN.dual.pdf"
         }
       ]
+    },
+    {
+      "topic": "AI 安全",
+      "title": "Risk Report: August 2026",
+      "versions": [
+        {
+          "label": "官方公开版",
+          "href": "论文/AI 安全/Anthropic Risk Report August 2026/Anthropic Risk Report August 2026.pdf"
+        }
+      ]
     }
   ],
   "seminars": [
