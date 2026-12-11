@@ -17,3 +17,4 @@
 | AI 安全 | 报告 | Risk Report: August 2026 | Anthropic | 2026-08 | [官方公开版](<资料/AI 安全/Anthropic Risk Report August 2026/Anthropic Risk Report August 2026.pdf>) |
 | AI 安全 | 网页 | Measuring and mitigating agent sandbox escape with Siren | Anthropic | 2026-11 | [网页存档](<资料/AI 安全/Siren Sandbox Escape/siren.html>) · [原网页](https://safeguards.anthropic.com/2026/siren/) |
 | AI 安全 | 网页 | Measuring model capabilities for pacing the frontier | Anthropic | 2026-12 | [网页存档](<资料/AI 安全/Measuring Capabilities for Pacing the Frontier/measuring-capabilities-pacing-frontier.html>) · [原网页](https://www.anthropic.com/research/measuring-capabilities-pacing-frontier) |
+| AI 辅助科研 | 论文 | Prokaryotic homologs of the major vault protein form engineerable vault nanocapsules | Anthropic | 2026-11 | [原文](<资料/AI 辅助科研/Prokaryotic Vault Nanocapsules/Prokaryotic Vault Nanocapsules.pdf>) |

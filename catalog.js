@@ -215,6 +215,19 @@ const libraryCatalog = {
           "href": "https://www.anthropic.com/research/measuring-capabilities-pacing-frontier"
         }
       ]
+    },
+    {
+      "topic": "AI 辅助科研",
+      "type": "论文",
+      "title": "Prokaryotic homologs of the major vault protein form engineerable vault nanocapsules",
+      "versions": [
+        {
+          "label": "原文",
+          "href": "资料/AI 辅助科研/Prokaryotic Vault Nanocapsules/Prokaryotic Vault Nanocapsules.pdf"
+        }
+      ],
+      "source": "Anthropic",
+      "date": "2026-11"
     }
   ]
 };

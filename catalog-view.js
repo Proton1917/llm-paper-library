@@ -6,6 +6,7 @@ const englishLabels = new Map([
   ['智能体系统', 'Agent Systems'],
   ['软件测试', 'Software Testing'],
   ['AI 安全', 'AI Safety'],
+  ['AI 辅助科研', 'AI-Assisted Research'],
   ['论文', 'Paper'],
   ['报告', 'Report'],
   ['网页', 'Web page'],
