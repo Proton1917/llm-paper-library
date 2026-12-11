@@ -1,0 +1,174 @@
+/* 网页存档的阅读样式，由 tools/archive-webpage.py 内联进每个存档页面。
+   配色和字体与首页 catalog.css 一致：纸色底、蓝黑墨色正文、朱色强调。 */
+:root {
+  --background: #f3f4f1;
+  --paper: #fcfcfb;
+  --ink: #1f2a44;
+  --muted: #5d6472;
+  --line: #d7dad6;
+  --accent: #1f2a44;
+  --accent-deep: #1f2a44;
+  --accent-light: #e6e9ef;
+  --focus: #3552a8;
+  --zhu: #b5402c;
+  --serif: Charter, "Bitstream Charter", "Sitka Text", Cambria, "Songti SC", "Noto Serif CJK SC", "Noto Serif SC", SimSun, serif;
+  --mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  --measure: 40rem;
+  --wide: 58rem;
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+body {
+  margin: 0;
+  background: var(--background);
+  color: var(--ink);
+  font: 16px/1.55 var(--sans);
+  -webkit-font-smoothing: antialiased;
+}
+:focus-visible { outline: 2px solid var(--focus); outline-offset: 3px; }
+.wrap { width: min(var(--wide), calc(100% - 64px)); }
+.site-header { background: var(--background); }
+.site-nav .library-return { background: var(--accent-light); color: var(--ink); }
+
+.doc { width: min(var(--wide), calc(100% - 64px)); margin: 0 auto; padding: clamp(36px, 6vw, 64px) 0 80px; }
+
+/* 文章头：标题、摘要和出处 */
+.doc-head {
+  max-width: var(--measure);
+  margin: 0 auto 40px;
+  padding-bottom: 24px;
+  border-bottom: 1px solid var(--ink);
+}
+.doc-head h1 {
+  margin: 0 0 14px;
+  font: 700 clamp(2rem, 4.6vw, 2.625rem)/1.18 var(--serif);
+  letter-spacing: -.005em;
+  overflow-wrap: anywhere;
+}
+.doc-lede { margin: 0 0 20px; color: var(--muted); font-size: 1.0625rem; line-height: 1.65; }
+.doc-meta {
+  display: grid;
+  gap: 4px;
+  margin: 0;
+  font-size: .875rem;
+}
+.doc-meta div { display: grid; grid-template-columns: 4em minmax(0, 1fr); gap: 12px; }
+.doc-meta dt { color: var(--muted); }
+.doc-meta dd { margin: 0; overflow-wrap: anywhere; }
+.doc-meta a { color: var(--ink); text-underline-offset: 3px; }
+
+/* 正文：衬线阅读栏，图表和代码可以更宽 */
+.doc-body {
+  font: 1.125rem/1.72 var(--serif);
+  overflow-wrap: break-word;
+}
+.doc-body > *, .doc-appendix > * { max-width: var(--measure); margin-left: auto; margin-right: auto; }
+.doc-body > :is(figure, pre, table, img, svg, div:has(img, svg, figure, pre, table)) { max-width: min(100%, var(--wide)); }
+.doc-body p { margin-top: 0; margin-bottom: 1.1em; }
+.doc-body h2, .doc-body h3, .doc-body h4 { font-family: var(--serif); line-height: 1.3; }
+.doc-body h2 { margin-top: 2.2em; margin-bottom: .6em; font-size: 1.625rem; }
+.doc-body h3 { margin-top: 1.8em; margin-bottom: .5em; font-size: 1.25rem; }
+.doc-body h4 { margin-top: 1.6em; margin-bottom: .4em; font-size: 1.0625rem; }
+.doc-body a, .doc-appendix a {
+  color: inherit;
+  text-decoration-color: #1f2a4461;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 3px;
+}
+.doc-body a:hover, .doc-appendix a:hover { color: var(--zhu); text-decoration-color: currentColor; }
+.doc-body sup a, .doc-appendix sup a { color: var(--zhu); text-decoration: none; }
+.doc-body :is(ul, ol) { padding-left: 1.4em; margin-top: 0; margin-bottom: 1.1em; }
+.doc-body li { margin-bottom: .35em; }
+.doc-body blockquote { margin: 1.5em 0; padding-left: 1.1em; border-left: 2px solid var(--ink); color: var(--muted); }
+.doc-body hr { margin: 2.5em auto; border: 0; border-top: 1px solid var(--line); }
+
+.doc-body figure { margin: 2.2em auto; }
+.doc-body :is(img, svg) { display: block; max-width: 100%; height: auto; margin: 0 auto; }
+.doc-body img { border-radius: 3px; }
+.doc-body > img { margin-bottom: 2.2em; }
+.doc-body figcaption {
+  max-width: var(--measure);
+  margin: .8em auto 0;
+  color: var(--muted);
+  font: .875rem/1.6 var(--sans);
+}
+.doc-body svg text { font-family: var(--sans); }
+/* 坐标轴标题常画在 viewBox 之外，允许溢出以免被裁掉 */
+.doc-body svg { overflow: visible; }
+/* 图表组里的说明段落按图注排版 */
+.doc-body > div:has(figure, img, svg) { margin-top: 2.2em; margin-bottom: 2.2em; }
+.doc-body > div:has(figure, img, svg) p {
+  max-width: var(--measure);
+  margin: .8em auto 0;
+  color: var(--muted);
+  font: .875rem/1.6 var(--sans);
+}
+/* 图表图例：原站的切换按钮已改成文字 */
+.doc-body figure ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 18px;
+  margin: .6em 0 .9em;
+  padding: 0;
+  list-style: none;
+  color: var(--muted);
+  font: .8125rem/1.5 var(--sans);
+}
+.doc-body figure ul li { margin: 0; }
+.doc-body figure ul svg { display: inline-block; width: 12px; height: 12px; margin: 0 6px 0 0; vertical-align: -1px; }
+/* 图表标题：主标题加粗，副标题用灰色跟在后面 */
+.doc-body figure figcaption > span:first-child:not(:only-child) { color: var(--ink); font-weight: 600; }
+.doc-body figure figcaption > span + span { margin-left: .6em; }
+.doc-body [data-layout="pair"] {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(17rem, 1fr));
+  gap: 28px;
+  margin: 2.2em auto;
+}
+.doc-body [data-layout="pair"] figure { margin: 0; }
+
+.doc-body pre {
+  margin: 1.6em auto;
+  padding: 16px 18px;
+  overflow-x: auto;
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  background: var(--paper);
+  font: .875rem/1.6 var(--mono);
+  white-space: pre;
+}
+.doc-body pre code { font: inherit; background: none; padding: 0; }
+.doc-body code { padding: .05em .3em; border-radius: 3px; background: var(--accent-light); font: .88em var(--mono); }
+.doc-body table { width: 100%; margin: 1.6em auto; border-collapse: collapse; font: .9375rem/1.5 var(--sans); }
+.doc-body :is(th, td) { padding: 8px 10px; border-bottom: 1px solid var(--line); text-align: left; vertical-align: top; }
+.doc-body th { border-bottom-color: var(--ink); font-weight: 600; }
+
+/* 附注、致谢和页脚 */
+.doc-appendix {
+  margin-top: 56px;
+  padding-top: 20px;
+  border-top: 1px solid var(--line);
+  font: .9375rem/1.65 var(--sans);
+}
+.doc-appendix :is(h2, h3, h4) { margin: 1.2em auto .5em; font: 600 1rem var(--sans); }
+.doc-appendix :is(ol, ul) { padding-left: 1.4em; }
+.doc-foot {
+  max-width: var(--measure);
+  margin: 56px auto 0;
+  padding-top: 14px;
+  border-top: 1px solid var(--line);
+  color: var(--muted);
+  font-size: .8125rem;
+}
+.doc-foot a { color: inherit; text-underline-offset: 3px; }
+
+@media (max-width: 640px) {
+  .wrap, .doc { width: calc(100% - 32px); }
+  .doc-body { font-size: 1.0625rem; }
+  .doc-body pre { font-size: .8125rem; }
+}
+
+@media print {
+  .site-header { display: none; }
+  body { background: #fff; }
+}
