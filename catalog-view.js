@@ -18,6 +18,7 @@ const englishLabels = new Map([
   ['官方公开版', 'Official public version'],
   ['网页存档', 'Saved page'],
   ['原网页', 'Original page'],
+  ['仓库', 'Repository'],
   ['中文讲义', 'Lecture notes (Chinese)'],
   ['组会', 'Group seminar'],
   ['Inkling 2 Mini 的循环架构', 'Inkling 2 Mini’s Recurrent Architecture'],

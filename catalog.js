@@ -16,7 +16,13 @@ const libraryCatalog = {
         }
       ],
       "source": "Google",
-      "date": "2017"
+      "date": "2017",
+      "links": [
+        {
+          "label": "仓库",
+          "href": "https://github.com/tensorflow/tensor2tensor"
+        }
+      ]
     },
     {
       "topic": "模型架构",
@@ -33,7 +39,13 @@ const libraryCatalog = {
         }
       ],
       "source": "DeepSeek",
-      "date": "2025-12"
+      "date": "2025-12",
+      "links": [
+        {
+          "label": "仓库",
+          "href": "https://github.com/deepseek-ai/TileKernels"
+        }
+      ]
     },
     {
       "topic": "模型架构",
@@ -46,7 +58,13 @@ const libraryCatalog = {
         }
       ],
       "source": "组会",
-      "date": "2026-11"
+      "date": "2026-11",
+      "links": [
+        {
+          "label": "仓库",
+          "href": "https://huggingface.co/thinkingmachines/Inkling-2-Mini"
+        }
+      ]
     },
     {
       "topic": "推理与优化",
@@ -76,7 +94,13 @@ const libraryCatalog = {
         }
       ],
       "source": "DeepSeek",
-      "date": "2025-11"
+      "date": "2025-11",
+      "links": [
+        {
+          "label": "仓库",
+          "href": "https://github.com/deepseek-ai/DeepSeek-Math-V2"
+        }
+      ]
     },
     {
       "topic": "推理与优化",
@@ -93,7 +117,36 @@ const libraryCatalog = {
         }
       ],
       "source": "HKUST",
-      "date": "2026"
+      "date": "2026",
+      "links": [
+        {
+          "label": "仓库",
+          "href": "https://github.com/SCUTE-ZZ/OR-R1"
+        }
+      ]
+    },
+    {
+      "topic": "推理与优化",
+      "type": "网页",
+      "title": "Progress on provable inference for large language models",
+      "versions": [
+        {
+          "label": "网页存档",
+          "href": "资料/推理与优化/FlashProve/provable-inference.html"
+        }
+      ],
+      "source": "Anthropic",
+      "date": "2026-11",
+      "links": [
+        {
+          "label": "原网页",
+          "href": "https://www.anthropic.com/research/provable-inference"
+        },
+        {
+          "label": "仓库",
+          "href": "https://github.com/anthropics/FlashProve"
+        }
+      ]
     },
     {
       "topic": "智能体系统",
@@ -106,7 +159,13 @@ const libraryCatalog = {
         }
       ],
       "source": "Princeton",
-      "date": "2025-11"
+      "date": "2025-11",
+      "links": [
+        {
+          "label": "仓库",
+          "href": "https://github.com/Gen-Verse/LatentMAS"
+        }
+      ]
     },
     {
       "topic": "智能体系统",
@@ -144,7 +203,13 @@ const libraryCatalog = {
         }
       ],
       "source": "HIT",
-      "date": "2026-08"
+      "date": "2026-08",
+      "links": [
+        {
+          "label": "仓库",
+          "href": "https://github.com/tui-testing/tuibot"
+        }
+      ]
     },
     {
       "topic": "软件测试",

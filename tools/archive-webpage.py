@@ -124,15 +124,22 @@ def extract_anthropic(soup: BeautifulSoup) -> dict:
     blocks = ([cover] if cover else []) + [child for child in body.children if isinstance(child, Tag)]
     appendix = [section for section in article.find_all("section", recursive=False)
                 if "acknowledg" in text_of(section).lower()]
-    # 作者写在致谢的 “Written by …” 里，或正文首段的 “By …” 里。
+    # 作者署名来自致谢或正文首段。
     authors = ""
     written = re.search(r"Written by (.+?)(?= with |\.|$)", " ".join(text_of(section) for section in appendix))
     first_paragraph = body.find("p")
     byline = re.match(r"By ([^,.]+)", text_of(first_paragraph)) if first_paragraph else None
+    lead_author = body.select_one(":scope > p.post-footnote:first-child")
     if written:
         authors = written.group(1).strip()
     elif byline:
         authors = byline.group(1).strip()
+    elif lead_author:
+        authors = text_of(lead_author)
+        blocks.remove(lead_author)
+    footnotes = body.find_next_sibling("div", class_=re.compile(r"_Footnotes$"))
+    if footnotes:
+        appendix.insert(0, footnotes)
     return {
         "title": text_of(header.find("h1")),
         "site": "Anthropic",
@@ -235,6 +242,8 @@ def clean(node: Tag, base_url: str) -> None:
             attrs["loading"] = "lazy"
         if tag.name == "a" and attrs.get("href") and not attrs["href"].startswith("#"):
             attrs["href"] = urljoin(base_url, attrs["href"])
+        if tag.name == "a" and tag.get("role") == "doc-backlink":
+            attrs.update({key: tag[key] for key in ("role", "aria-label") if tag.has_attr(key)})
         tag.attrs = attrs
     # 反复删除清理后留下的空容器。
     changed = True
