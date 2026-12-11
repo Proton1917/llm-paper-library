@@ -40,46 +40,64 @@ function section(name) {
   return document.blocks.slice(start + 1, end === -1 ? undefined : end);
 }
 
-function links(inlines, directory, suffix) {
-  return inlines.filter(inline => inline.t === "Link").map(({ c: [, label, [href]] }) => {
-    const path = decodeURIComponent(href);
-    if (!path.startsWith(`${directory}/`) || !path.toLowerCase().endsWith(suffix) ||
-        path.split("/").includes("..") || /[\\?#]/.test(path)) {
-      throw new Error(`请使用 ${directory}/ 内的 ${suffix} 相对链接：${href}`);
+// 本地链接须指向指定目录内的文件；http(s) 链接保留为原始出处。
+function links(inlines, directory, suffixes) {
+  const local = [];
+  const external = [];
+  for (const { c: [, label, [href]] } of inlines.filter(inline => inline.t === "Link")) {
+    const text = paragraphText(label);
+    if (/^https?:\/\//.test(href)) {
+      external.push({ label: text, href });
+      continue;
     }
-    return { label: paragraphText(label), href };
-  });
-}
-
-const table = section("论文").find(block => block.t === "Table");
-if (!table) {
-  throw new Error("README.md 的「论文」一节需要包含论文索引表。");
-}
-
-// Pandoc 的 TableBody 第四项为行，Cell 最后一项为块内容。
-const papers = table.c[4].flatMap(([, , , rows]) => rows.map(([, cells]) => {
-  const [topic, title, editions] = cells.map(cell => cell[4].flatMap(block => block.c));
-  const versions = links(editions, "论文", ".pdf");
-  if (!versions.length) {
-    throw new Error(`请为「${paragraphText(title)}」添加 PDF 链接。`);
+    const path = decodeURIComponent(href);
+    if (!path.startsWith(`${directory}/`) || !suffixes.some(suffix => path.toLowerCase().endsWith(suffix)) ||
+        path.split("/").includes("..") || /[\\?#]/.test(path)) {
+      throw new Error(`请使用 ${directory}/ 内的 ${suffixes.join(" 或 ")} 相对链接：${href}`);
+    }
+    local.push({ label: text, href });
   }
-  const paper = { topic: paragraphText(topic).trim(), title: paragraphText(title), versions };
-  const webCategories = topic.flatMap(inline => {
-    if (inline.t !== "RawInline" || inline.c[0] !== "html") return [];
-    const category = inline.c[1].match(/^<!-- 网页分类：(.+?) -->$/);
-    return category ? [category[1]] : [];
-  });
-  if (webCategories.length) paper.webCategories = webCategories;
-  return paper;
+  return { local, external };
+}
+
+const cellText = cell => paragraphText(cell[4].flatMap(block => block.c)).trim();
+const columns = ["主题", "类型", "标题", "来源", "日期", "阅读版本"];
+const table = section("资料").find(block => block.t === "Table");
+if (!table) {
+  throw new Error("README.md 的「资料」一节需要包含资料索引表。");
+}
+// Pandoc 的 Table 依次为 attr、caption、colspecs、head、bodies、foot；Cell 最后一项为块内容。
+const header = table.c[3][1][0][1].map(cellText);
+if (header.join("|") !== columns.join("|")) {
+  throw new Error(`资料索引表的列应为：${columns.join(" | ")}`);
+}
+
+const items = table.c[4].flatMap(([, , , rows]) => rows.map(([, cells]) => {
+  const [topic, type, title, source, date] = cells.slice(0, 5).map(cellText);
+  const { local, external } = links(cells[5][4].flatMap(block => block.c), "资料", [".pdf", ".html"]);
+  if (!topic || !type || !title) {
+    throw new Error(`资料索引表中有一行缺少主题、类型或标题：${title || "（无标题）"}`);
+  }
+  if (!local.length) {
+    throw new Error(`请为「${title}」添加 资料/ 内的 PDF 或网页存档链接。`);
+  }
+  if (date && !/^\d{4}(-\d{2})?$/.test(date)) {
+    throw new Error(`「${title}」的日期请写成 YYYY 或 YYYY-MM：${date}`);
+  }
+  const item = { topic, type, title, versions: local };
+  if (source) item.source = source;
+  if (date) item.date = date;
+  if (external.length) item.links = external;
+  return item;
 }));
 
 const seminars = section("组会资料").filter(block => block.t === "BulletList")
   .flatMap(list => list.c.flatMap(item => {
     const inlines = item.flatMap(block => block.c);
     const description = paragraphText(inlines.filter(inline => inline.t !== "Link")).trim();
-    return links(inlines, "组会资料", ".html").map(link => ({ ...link, description }));
+    return links(inlines, "组会资料", [".html"]).local.map(link => ({ ...link, description }));
   }));
 
 writeFileSync(new URL("../catalog.js", import.meta.url),
-  `// 论文和组会条目来自 README.md，由 tools/update-catalog.mjs 生成。\n` +
-  `const libraryCatalog = ${JSON.stringify({ papers, seminars }, null, 2)};\n`);
+  `// 资料和组会条目来自 README.md，由 tools/update-catalog.mjs 生成。\n` +
+  `const libraryCatalog = ${JSON.stringify({ items, seminars }, null, 2)};\n`);

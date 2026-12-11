@@ -3,8 +3,8 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="Browse large language model papers, Chinese translations, bilingual editions, and seminar materials.">
-  <title>LLM Paper Library</title>
+  <meta name="description" content="Papers, technical reports, web articles, and seminar materials on large language models, with Chinese translations and bilingual editions.">
+  <title>LLM Technical Library</title>
   <link rel="icon" href="data:,">
   <link rel="alternate" hreflang="zh-CN" href="./index.html">
   <link rel="alternate" hreflang="en" href="./en.html">
@@ -14,9 +14,9 @@
 <body>
   <header class="site-header">
     <div class="wrap header-inner">
-      <a href="./en.html" class="brand"><span class="book-mark" aria-hidden="true"></span>Paper Library</a>
+      <a href="./en.html" class="brand"><span class="book-mark" aria-hidden="true"></span>Library</a>
       <nav class="site-nav" aria-label="Site navigation">
-        <a href="#catalog">Papers</a>
+        <a href="#catalog">Catalog</a>
         <a href="#seminars">Seminars</a>
         <a href="https://github.com/Proton1917/llm-paper-library">GitHub</a>
         <a class="language-link" href="./index.html" lang="zh-CN" hreflang="zh-CN">简体中文</a>
@@ -26,18 +26,18 @@
 
   <main class="wrap">
     <section class="intro" aria-labelledby="site-title">
-      <h1 id="site-title">LLM Paper Library</h1>
-      <p id="collection-summary">Browse original papers, Chinese translations, and bilingual editions by topic.</p>
+      <h1 id="site-title">LLM Technical Library</h1>
+      <p id="collection-summary">Browse papers, reports, and web articles on large language models by topic.</p>
     </section>
 
     <section class="catalog" id="catalog" aria-labelledby="catalog-title">
-      <h2 id="catalog-title" class="visually-hidden">Paper catalog</h2>
+      <h2 id="catalog-title" class="visually-hidden">Catalog</h2>
       <div class="toolbar" hidden>
         <div class="toolbar-row">
-          <input id="paper-search" class="search" type="search" placeholder="Search by title or arXiv ID" aria-label="Search by title or arXiv ID">
-          <label class="toggle"><input id="chinese-only" type="checkbox">Only papers with a Chinese edition</label>
+          <input id="item-search" class="search" type="search" placeholder="Search by title, source, or arXiv ID" aria-label="Search by title, source, or arXiv ID">
+          <label class="toggle"><input id="chinese-only" type="checkbox">Only items with a Chinese edition</label>
         </div>
-        <div class="filters" role="group" aria-label="Filter by category"></div>
+        <div class="filters"></div>
       </div>
       <div class="matrix-head" hidden>
         <p class="result-status" role="status"></p>
@@ -46,8 +46,8 @@
         <span class="matrix-legend" aria-hidden="true" data-slot="bilingual"><span class="sheet-page" data-slot="bilingual"></span>Bilingual</span>
       </div>
       <div class="groups"></div>
-      <p class="empty" hidden>No papers match. Try another keyword, or choose “All”.</p>
-      <noscript><p>Enable JavaScript to read papers on this page, or open the <a href="./README.md">file index</a>.</p></noscript>
+      <p class="empty" hidden>Nothing matches. Try another keyword, or choose “All”.</p>
+      <noscript><p>Enable JavaScript to read on this page, or open the <a href="./README.md">file index</a>.</p></noscript>
     </section>
 
     <section class="seminars" id="seminars" aria-labelledby="seminars-title">
@@ -67,7 +67,7 @@
         <form method="dialog"><button class="reader-close">Close</button></form>
       </div>
     </div>
-    <iframe class="reader-frame" title="Paper PDF reader"></iframe>
+    <iframe class="reader-frame" title="Reader"></iframe>
   </dialog>
 
   <script src="./catalog.js"></script>

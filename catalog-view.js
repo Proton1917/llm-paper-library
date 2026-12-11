@@ -1,4 +1,4 @@
-const { papers, seminars } = libraryCatalog;
+const { items, seminars } = libraryCatalog;
 const isEnglish = document.documentElement.lang === 'en';
 const englishLabels = new Map([
   ['模型架构', 'Model Architecture'],
@@ -6,28 +6,45 @@ const englishLabels = new Map([
   ['智能体系统', 'Agent Systems'],
   ['软件测试', 'Software Testing'],
   ['AI 安全', 'AI Safety'],
-  ['Anthropic 的文章', 'Anthropic Articles'],
+  ['论文', 'Paper'],
+  ['报告', 'Report'],
+  ['网页', 'Web page'],
   ['原文', 'Original'],
   ['会议原文', 'Conference paper'],
   ['中文译本', 'Chinese translation'],
   ['中英对照', 'English–Chinese edition'],
   ['官方公开版', 'Official public version'],
+  ['网页存档', 'Saved page'],
+  ['原网页', 'Original page'],
   ['Inkling 2 Mini 的循环架构', 'Inkling 2 Mini’s Recurrent Architecture (in Chinese)'],
   ['介绍共享循环、块注意力残差、消息门和计算代价。',
     'An introduction to shared recurrence, block attention residuals, message gates, and computational cost.'],
 ]);
 const label = text => isEnglish ? (englishLabels.get(text) ?? text) : text;
+const months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 const copy = isEnglish ? {
   all: 'All',
   separator: ': ',
-  summary: (total, chinese) => `${total} ${total === 1 ? 'paper' : 'papers'}, ${chinese} with a Chinese edition. Select a title or an edition to read it.`,
+  listSeparator: ', ',
+  partSeparator: ', ',
+  typeGroup: 'Type',
+  topicGroup: 'Topic',
+  date: date => date.length === 7 ? `${months[Number(date.slice(5)) - 1]} ${date.slice(0, 4)}` : date,
+  summary: (total, parts, chinese) => `${total} ${total === 1 ? 'item' : 'items'} (${parts}), ${chinese} with a Chinese edition. Select a title or an edition to read it.`,
+  part: (type, count) => `${count} ${label(type).toLowerCase()}${count === 1 ? '' : 's'}`,
   status: (shown, total) => `Showing ${shown} of ${total}`,
   missing: slot => ({ chinese: 'No Chinese translation', bilingual: 'No English–Chinese edition', original: 'No original' })[slot],
 } : {
   all: '全部',
   separator: '：',
-  summary: (total, chinese) => `收录 ${total} 篇论文，其中 ${chinese} 篇有中文版。点标题或右侧的版本即可阅读。`,
-  status: (shown, total) => `显示 ${shown} / ${total} 篇`,
+  listSeparator: '，',
+  partSeparator: '、',
+  typeGroup: '类型',
+  topicGroup: '主题',
+  date: date => date.length === 7 ? `${date.slice(0, 4)} 年 ${Number(date.slice(5))} 月` : `${date} 年`,
+  summary: (total, parts, chinese) => `收录 ${total} 份资料（${parts}），其中 ${chinese} 份有中文版。点标题或右侧的版本即可阅读。`,
+  part: (type, count) => `${type} ${count}`,
+  status: (shown, total) => `显示 ${shown} / ${total} 份`,
   missing: slot => ({ chinese: '暂无中文译本', bilingual: '暂无中英对照', original: '暂无原文' })[slot],
 };
 
@@ -37,15 +54,16 @@ const slotOf = versionLabel => {
   if (versionLabel.includes('中文') || versionLabel.includes('译')) return 'chinese';
   return 'original';
 };
-const arxivIdOf = paper => {
-  for (const version of paper.versions) {
+const formatOf = href => href.toLowerCase().endsWith('.html') ? 'web' : 'pdf';
+const arxivIdOf = item => {
+  for (const version of item.versions) {
     const match = decodeURIComponent(version.href).match(/(?:^|\/)(\d{4}\.\d{4,5})(?:v\d+)?(?=[\s./（(]|$)/);
     if (match) return match[1];
   }
   return '';
 };
 
-const search = document.querySelector('#paper-search');
+const search = document.querySelector('#item-search');
 const chineseOnly = document.querySelector('#chinese-only');
 const filters = document.querySelector('.filters');
 const resultStatus = document.querySelector('.result-status');
@@ -56,9 +74,9 @@ const readerTitle = document.querySelector('#reader-title');
 const readerEditions = document.querySelector('.reader-editions');
 const readerExternal = document.querySelector('.reader-external');
 const readerFrame = document.querySelector('.reader-frame');
-// 窄屏和触屏浏览器对内嵌 PDF 支持不稳定，直接跳转到 PDF。
+// 窄屏和触屏浏览器对内嵌 PDF 支持不稳定，直接打开文件。
 const inlineReader = window.matchMedia('(min-width: 641px) and (hover: hover)');
-let selectedFilter = '';
+const selected = { type: '', topic: '' };
 
 function element(tag, className, text) {
   const node = document.createElement(tag);
@@ -67,77 +85,86 @@ function element(tag, className, text) {
   return node;
 }
 
-function sheet(slot) {
+function sheet(slot, format = 'pdf') {
   const page = element('span', 'sheet-page');
   page.dataset.slot = slot;
+  page.dataset.format = format;
   page.setAttribute('aria-hidden', 'true');
   return page;
 }
 
-function chooseEdition(paper, selected) {
-  const version = paper.versions[selected];
-  const pdf = new URL(version.href, document.baseURI);
-  readerExternal.href = pdf.href;
-  readerFrame.title = `${paper.title}${copy.separator}${label(version.label)}`;
-  readerFrame.src = pdf.href;
-  Array.from(readerEditions.children).forEach((button, index) => {
-    button.setAttribute('aria-pressed', String(index === selected));
+function chooseEdition(item, index) {
+  const version = item.versions[index];
+  const url = new URL(version.href, document.baseURI);
+  readerExternal.href = url.href;
+  readerFrame.title = `${item.title}${copy.separator}${label(version.label)}`;
+  readerFrame.src = url.href;
+  Array.from(readerEditions.children).forEach((button, position) => {
+    button.setAttribute('aria-pressed', String(position === index));
   });
 }
 
-function openReader(paper, index) {
-  readerTitle.textContent = paper.title;
-  readerEditions.replaceChildren(...paper.versions.map((version, position) => {
+function openReader(item, index) {
+  readerTitle.textContent = item.title;
+  readerEditions.replaceChildren(...item.versions.map((version, position) => {
     const button = element('button', 'reader-version');
     button.type = 'button';
-    button.append(sheet(slotOf(version.label)), element('span', '', label(version.label)));
-    button.addEventListener('click', () => chooseEdition(paper, position));
+    button.append(sheet(slotOf(version.label), formatOf(version.href)), element('span', '', label(version.label)));
+    button.addEventListener('click', () => chooseEdition(item, position));
     return button;
   }));
-  chooseEdition(paper, index);
+  chooseEdition(item, index);
   reader.showModal();
 }
 
-function readerLink(link, paper, index) {
-  link.href = paper.versions[index].href;
+function readerLink(link, item, index) {
+  link.href = item.versions[index].href;
   link.addEventListener('click', event => {
     if (!inlineReader.matches || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
     event.preventDefault();
-    openReader(paper, index);
+    openReader(item, index);
   });
   return link;
 }
 
-function entryRow(paper) {
+function externalLink(text, href) {
+  const link = element('a', '', text);
+  link.href = href;
+  link.target = '_blank';
+  link.rel = 'noopener';
+  return link;
+}
+
+function entryRow(item) {
   const row = element('li', 'entry');
   const text = element('div', 'entry-text');
-  text.append(readerLink(element('a', 'entry-title', paper.title), paper, 0));
+  text.append(readerLink(element('a', 'entry-title', item.title), item, 0));
 
-  const arxivId = arxivIdOf(paper);
-  // 有 arXiv 编号时链接到摘要页；其余只在首个版本不是普通原文时注明来源，例如会议版。
-  const firstLabel = paper.versions[0].label;
-  if (arxivId || firstLabel !== '原文') {
-    const source = element('p', 'entry-source');
-    if (arxivId) {
-      const link = element('a', '', `arXiv:${arxivId}`);
-      link.href = `https://arxiv.org/abs/${arxivId}`;
-      source.append(link);
-    } else {
-      source.textContent = label(firstLabel);
-    }
-    text.append(source);
-  }
+  // 资料类型、来源和日期，加上 arXiv 摘要页或原网页等外部出处。
+  const meta = element('p', 'entry-source');
+  const parts = [label(item.type), item.source, item.date && copy.date(item.date)].filter(Boolean);
+  const firstLabel = item.versions[0].label;
+  if (!['原文', '网页存档'].includes(firstLabel)) parts.push(label(firstLabel));
+  meta.append(parts.join(copy.listSeparator));
+  const arxivId = arxivIdOf(item);
+  const sources = [
+    ...(arxivId ? [{ label: `arXiv:${arxivId}`, href: `https://arxiv.org/abs/${arxivId}` }] : []),
+    ...(item.links ?? []).map(link => ({ label: label(link.label), href: link.href })),
+  ];
+  for (const source of sources) meta.append(copy.listSeparator, externalLink(source.label, source.href));
+  text.append(meta);
   row.append(text);
 
   for (const slot of slots) {
     const cell = element('div', 'slot');
-    const matches = paper.versions.flatMap((version, index) => slotOf(version.label) === slot ? [index] : []);
+    const matches = item.versions.flatMap((version, index) => slotOf(version.label) === slot ? [index] : []);
     for (const index of matches) {
-      const versionLabel = label(paper.versions[index].label);
-      const link = readerLink(element('a', 'sheet'), paper, index);
+      const version = item.versions[index];
+      const versionLabel = label(version.label);
+      const link = readerLink(element('a', 'sheet'), item, index);
       link.title = versionLabel;
-      link.setAttribute('aria-label', `${versionLabel}${copy.separator}${paper.title}`);
-      link.append(sheet(slot));
+      link.setAttribute('aria-label', `${versionLabel}${copy.separator}${item.title}`);
+      link.append(sheet(slot, formatOf(version.href)));
       cell.append(link);
     }
     if (!matches.length) {
@@ -151,59 +178,62 @@ function entryRow(paper) {
   return row;
 }
 
-const entries = papers.map(paper => {
-  const filterKeys = [paper.topic, ...(paper.webCategories ?? [])];
-  const labels = [...filterKeys, ...paper.versions.map(version => version.label)];
-  const paths = paper.versions.map(version => decodeURIComponent(version.href));
-  const terms = [paper.title, arxivIdOf(paper), ...labels, ...labels.map(label), ...paths].join(' ').toLowerCase();
-  const hasChinese = paper.versions.some(version => slotOf(version.label) !== 'original');
-  return { paper, filterKeys, terms, hasChinese, node: entryRow(paper) };
+const entries = items.map(item => {
+  const labels = [item.topic, item.type, item.source ?? '', ...item.versions.map(version => version.label)];
+  const paths = item.versions.map(version => decodeURIComponent(version.href));
+  const terms = [item.title, item.date ?? '', arxivIdOf(item), ...labels, ...labels.map(label), ...paths]
+    .join(' ').toLowerCase();
+  const hasChinese = item.versions.some(version => slotOf(version.label) !== 'original');
+  return { item, terms, hasChinese, node: entryRow(item) };
 });
 
-const topics = [...new Set(papers.map(paper => paper.topic))];
-const webCategories = [...new Set(papers.flatMap(paper => paper.webCategories ?? []))];
+const unique = values => [...new Set(values)];
+const topics = unique(items.map(item => item.topic));
+const types = unique(items.map(item => item.type));
 const groups = topics.map(topic => {
   const section = element('section', 'group');
   const heading = element('h3', 'group-title', label(topic));
   const count = element('span', 'group-count');
   heading.append(count);
   const list = element('ul', 'entries');
-  const members = entries.filter(entry => entry.paper.topic === topic);
+  const members = entries.filter(entry => entry.item.topic === topic);
   list.append(...members.map(entry => entry.node));
   section.append(heading, list);
   return { section, count, members };
 });
 groupsContainer.append(...groups.map(group => group.section));
 
-function filterButton(key, count) {
-  const button = element('button', 'filter');
-  button.type = 'button';
-  button.dataset.key = key;
-  button.setAttribute('aria-pressed', String(key === selectedFilter));
-  button.append(element('span', '', key ? label(key) : copy.all), element('span', 'filter-count', String(count)));
-  button.addEventListener('click', () => {
-    selectedFilter = key;
-    filters.querySelectorAll('.filter').forEach(entry => {
-      entry.setAttribute('aria-pressed', String(entry === button));
+function filterGroup(field, name, values) {
+  const group = element('div', 'filter-group');
+  group.setAttribute('role', 'group');
+  group.setAttribute('aria-label', name);
+  const buttons = ['', ...values].map(value => {
+    const button = element('button', 'filter');
+    button.type = 'button';
+    button.setAttribute('aria-pressed', String(value === selected[field]));
+    const count = value ? entries.filter(entry => entry.item[field] === value).length : entries.length;
+    button.append(element('span', '', value ? label(value) : copy.all), element('span', 'filter-count', String(count)));
+    button.addEventListener('click', () => {
+      selected[field] = value;
+      buttons.forEach(entry => entry.setAttribute('aria-pressed', String(entry === button)));
+      applyFilters();
     });
-    applyFilters();
+    return button;
   });
-  return button;
+  group.append(element('span', 'filter-name', name), ...buttons);
+  return group;
 }
 
-const countFor = key => entries.filter(entry => entry.filterKeys.includes(key)).length;
-filters.append(filterButton('', entries.length), ...topics.map(topic => filterButton(topic, countFor(topic))));
-if (webCategories.length) {
-  const divider = element('span', 'filter-divider');
-  divider.setAttribute('aria-hidden', 'true');
-  filters.append(divider, ...webCategories.map(category => filterButton(category, countFor(category))));
-}
+// 只有一种类型时不显示类型筛选。
+if (types.length > 1) filters.append(filterGroup('type', copy.typeGroup, types));
+filters.append(filterGroup('topic', copy.topicGroup, topics));
 
 function applyFilters() {
   const words = search.value.toLowerCase().trim().split(/\s+/).filter(Boolean);
   let shown = 0;
   for (const entry of entries) {
-    const visible = (!selectedFilter || entry.filterKeys.includes(selectedFilter)) &&
+    const visible = (!selected.type || entry.item.type === selected.type) &&
+      (!selected.topic || entry.item.topic === selected.topic) &&
       (!chineseOnly.checked || entry.hasChinese) &&
       words.every(word => entry.terms.includes(word));
     entry.node.hidden = !visible;
@@ -222,8 +252,9 @@ search.addEventListener('input', applyFilters);
 chineseOnly.addEventListener('change', applyFilters);
 document.querySelector('.toolbar').hidden = false;
 document.querySelector('.matrix-head').hidden = false;
+const typeParts = types.map(type => copy.part(type, items.filter(item => item.type === type).length));
 document.querySelector('#collection-summary').textContent =
-  copy.summary(entries.length, entries.filter(entry => entry.hasChinese).length);
+  copy.summary(entries.length, typeParts.join(copy.partSeparator), entries.filter(entry => entry.hasChinese).length);
 applyFilters();
 
 const seminarList = document.querySelector('.seminar-list');

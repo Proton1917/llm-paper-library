@@ -79,6 +79,21 @@ h1 {
 }
 .sheet-page[data-slot="chinese"] { background: var(--zhu); }
 .sheet-page[data-slot="bilingual"] { background: linear-gradient(90deg, var(--ink) 50%, var(--zhu) 50%); }
+/* 网页存档画成浏览器窗口：横向矩形加一道地址栏 */
+.sheet-page[data-format="web"] {
+  position: relative;
+  width: 26px;
+  height: 20px;
+  border-radius: 2px;
+  clip-path: none;
+}
+.sheet-page[data-format="web"]::after {
+  content: "";
+  position: absolute;
+  inset: 5px 0 auto;
+  height: 1.5px;
+  background: var(--paper);
+}
 
 /* 搜索与筛选 */
 .toolbar { display: grid; gap: 14px; margin-bottom: 8px; }
@@ -107,12 +122,17 @@ h1 {
 }
 .toggle input { width: 16px; height: 16px; margin: 0; accent-color: var(--zhu); }
 .toggle:has(input:checked) { color: var(--ink); }
-.filters {
+.filters { display: grid; gap: 2px; }
+.filter-group {
+  position: relative;
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 4px 20px;
+  gap: 2px 20px;
+  padding-left: 3.25rem;
 }
+/* 名称固定在左侧，换行后的按钮仍与第一行对齐 */
+.filter-name { position: absolute; left: 0; top: 9px; color: var(--muted); font-size: .8125rem; }
 .filter {
   display: inline-flex;
   align-items: baseline;
@@ -127,7 +147,6 @@ h1 {
 .filter:hover { color: var(--ink); }
 .filter[aria-pressed="true"] { color: var(--ink); border-bottom-color: var(--ink); font-weight: 600; }
 .filter-count { font-size: .8125rem; font-weight: 400; font-variant-numeric: tabular-nums; color: var(--muted); }
-.filter-divider { width: 1px; height: 18px; background: var(--line); }
 
 /* 论文矩阵：标题列 + 原文 / 中文 / 对照三列 */
 .matrix-head, .entry {
@@ -261,6 +280,8 @@ h1 {
   text-decoration: none;
 }
 .reader-version .sheet-page { width: 9px; height: 12px; }
+.reader-version .sheet-page[data-format="web"] { width: 13px; height: 10px; }
+.reader-version .sheet-page[data-format="web"]::after { inset: 2.5px 0 auto; height: 1px; }
 .reader-version[aria-pressed="true"] { border-color: var(--ink); background: var(--accent-light); font-weight: 600; }
 .reader-version:hover, .reader-external:hover, .reader-close:hover { border-color: var(--ink); }
 .reader-frame { width: 100%; height: 100%; border: 0; background: #e8e9e6; }
@@ -272,9 +293,10 @@ h1 {
 
 @media (max-width: 640px) {
   :root { --slot: 2.75rem; }
+  html[lang="en"] { --slot: 3.4rem; }
   .wrap { width: calc(100% - 32px); }
   .search { width: 100%; }
-  .filters { gap: 2px 16px; }
+  .filter-group { gap: 2px 16px; }
   .entry-text { padding-right: 10px; }
   .entry-title { font-size: 1.0625rem; }
   .sheet { width: 36px; }
